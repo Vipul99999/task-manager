@@ -13,8 +13,6 @@ const userSchema = new mongoose.Schema(
     emailVerificationToken: { type: String, default: null },
     passwordResetToken: { type: String, default: null },
     passwordResetExpires: { type: Date, default: null },
-    twoFAOtp: { type: String, default: null },
-    twoFAOtpExpires: { type: Date, default: null },
   },
   { timestamps: true }
 );

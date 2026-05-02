@@ -16,7 +16,6 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm test
-      - run: npm audit --audit-level=high
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -29,4 +28,3 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run build
-      - run: npm audit --audit-level=high

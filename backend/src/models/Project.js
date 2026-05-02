@@ -8,7 +8,7 @@ const projectSchema = new mongoose.Schema(
     members: [
       {
         user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-        role: { type: String, enum: ['Admin', 'ProjectManager', 'Member', 'Viewer'], default: 'Member' },
+        role: { type: String, enum: ['Admin', 'Member'], default: 'Member' },
       },
     ],
   },

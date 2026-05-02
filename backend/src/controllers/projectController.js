@@ -11,14 +11,8 @@ exports.createProject = async (req, res) => {
 };
 
 exports.getProjects = async (req, res) => {
-  const page = Math.max(1, Number(req.query.page || 1));
-  const limit = Math.min(50, Math.max(1, Number(req.query.limit || 20)));
-  const query = { 'members.user': req.user._id };
-  const [items, total] = await Promise.all([
-    Project.find(query).populate('members.user', 'name email').skip((page-1)*limit).limit(limit),
-    Project.countDocuments(query),
-  ]);
-  return ok(res, { items, pagination: { page, limit, total } });
+  const projects = await Project.find({ 'members.user': req.user._id }).populate('members.user', 'name email');
+  return ok(res, projects);
 };
 
 exports.updateProject = async (req, res) => {

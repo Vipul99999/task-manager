@@ -8,11 +8,9 @@ export const AuthProvider = ({ children }) => {
 
   const authAction = async (path, payload) => {
     const { data } = await api.post(`/auth/${path}`, payload);
-    localStorage.setItem('token', data.data?.token || data.token);
-    if (data.data?.refreshToken || data.refreshToken) localStorage.setItem('refreshToken', data.data?.refreshToken || data.refreshToken);
-    const u = data.data?.user || data.user;
-    localStorage.setItem('user', JSON.stringify(u));
-    setUser(u);
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    setUser(data.user);
   };
 
   const logout = () => {

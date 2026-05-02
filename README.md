@@ -1,36 +1,78 @@
-# Team Task Manager
+# Team Task Manager (Full-Stack, Production-Oriented MVP)
 
-This release expands the MVP into a production-oriented platform baseline.
+A collaborative task-management platform for teams, with role-based access control, project/task workflows, analytics dashboard, and CSV export for managerial reporting.
 
-## Newly implemented areas
-1. **Real production auth lifecycle foundations**
-   - Email service integration point for verification/reset emails
-   - Device/session management (list/revoke sessions)
-   - Optional OTP-based 2FA flow for login
-   - Breached-password guard + stronger policy path
+## Highlights
+- Full-stack architecture (React + Express + MongoDB)
+- Versioned API (`/api/v1`) with backward-compatible routes
+- Auth suite: signup/login/refresh/logout + email verification + password reset
+- Role-based project membership (Admin/Member)
+- Task management with enriched fields (tags, attachments, checklist, comments)
+- Dashboard metrics + export APIs
+- Security middleware, validation, OpenAPI contract, and CI pipeline
 
-2. **Authorization & governance depth**
-   - Roles expanded to `Admin`, `ProjectManager`, `Member`, `Viewer`
-   - Audit log model/middleware foundation
+## Repository Structure
+- `frontend/` — React app (Vite)
+- `backend/` — Express API + Mongoose models
+- `backend/openapi/openapi.yaml` — API contract
+- `docs/PROJECT_DOCUMENTATION.md` — complete project documentation
+- `.github/workflows/ci.yml` — CI workflow
 
-3. **Real-team product depth**
-   - Invite-by-email flow with acceptance token/state
-   - Notifications model + APIs
-   - Tasks support dependencies/blockers, recurring config, threaded comments, checklist, attachments, tags
+## Detailed Documentation
+For full architecture, endpoint reference, setup, deployment, flow verification, and roadmap, see:
 
-4. **Analytics/reporting maturity**
-   - Export filters (date range/project/status/priority)
-   - CSV + TSV (Excel-friendly) output options
+**`docs/PROJECT_DOCUMENTATION.md`**
 
-5. **Ops/performance foundations**
-   - Background scheduler for overdue reminders
-   - In-memory cache service stub for heavy endpoints
-   - Indexes added on high-frequency task fields
+## Quick Start
+### Backend
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
 
-## Important docs
-- `docs/PROJECT_DOCUMENTATION.md`
-- `docs/DEPLOYMENT_GUIDE.md`
+### Frontend
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
 
-## Notes
-- Email provider integration and 2FA are implemented as production-ready stubs; wire to SES/SendGrid and authenticator app provider as next step.
-- Integration/E2E scaffolding exists and should be wired to isolated Mongo test pipeline in CI.
+## Core API Groups
+- Auth: `/api/v1/auth/*`
+- Projects: `/api/v1/projects/*`
+- Tasks: `/api/v1/tasks/*`
+- Dashboard: `/api/v1/dashboard`
+- Exports: `/api/v1/exports/*`
+
+## Security & Quality
+- Helmet, CORS, rate-limit, sanitize middleware
+- Request validation via `express-validator`
+- Structured error payloads with error codes
+- CI checks for backend tests + frontend build
+
+## Manager Exports (Built-in)
+- Tasks export CSV
+- Users export CSV
+- Analytics export CSV
+
+These CSV outputs are Excel-compatible and ready for business reporting.
+
+
+## Step-by-Step Deployment (Railway)
+For complete deployment instructions, see:
+
+**`docs/DEPLOYMENT_GUIDE.md`**
+
+Quick summary:
+1. Deploy backend service from `backend/`.
+2. Attach MongoDB and set backend env vars.
+3. Verify backend health endpoint.
+4. Deploy frontend service from `frontend/`.
+5. Set `VITE_API_URL=https://<backend-domain>/api/v1`.
+6. Run production smoke test checklist.
+
+## Current Maturity
+This is production-oriented MVP quality and deployable for pilot use. For enterprise-grade usage, implement roadmap items in `docs/PROJECT_DOCUMENTATION.md` (email provider integration, 2FA, advanced session controls, audit persistence, notification center).

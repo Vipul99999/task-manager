@@ -94,37 +94,3 @@ exports.updateChecklist = async (req, res) => {
   await task.save();
   return ok(res, task, 'Checklist updated');
 };
-
-
-const priorityWeight = { Low: 1, Medium: 2, High: 3 };
-const scoreTask = (t) => {
-  const daysToDue = t.dueDate ? Math.max(0, (new Date(t.dueDate) - Date.now()) / (24*3600*1000)) : 30;
-  const staleDays = (Date.now() - new Date(t.updatedAt || t.createdAt)) / (24*3600*1000);
-  const blockerCount = (t.blockedBy || []).length + (t.dependencies || []).length;
-  const proximity = Math.max(0, 30 - daysToDue);
-  return Math.round((priorityWeight[t.priority] || 1) * 10 + proximity + staleDays * 0.5 + blockerCount * 5);
-};
-
-exports.prioritizedTasks = async (req, res) => {
-  const tasks = await Task.find({ project: req.params.projectId, status: { $ne: 'Done' } });
-  const scored = tasks.map((t) => ({ ...t.toObject(), priorityScore: scoreTask(t), riskFlag: scoreTask(t) > 45 }));
-  scored.sort((a, b) => b.priorityScore - a.priorityScore);
-  return ok(res, scored, 'Prioritized tasks');
-};
-
-exports.suggestAssignee = async (req, res) => {
-  const project = await Project.findById(req.params.projectId).populate('members.user', 'name email');
-  if (!project) return fail(res, 'Project not found', 404);
-  const memberIds = project.members.map((m) => m.user._id);
-  const openTasks = await Task.aggregate([
-    { $match: { assignedTo: { $in: memberIds }, status: { $ne: 'Done' } } },
-    { $group: { _id: '$assignedTo', open: { $sum: 1 }, overdue: { $sum: { $cond: [{ $and: [{ $lt: ['$dueDate', new Date()] }, { $ne: ['$status', 'Done'] }] }, 1, 0] } } } }
-  ]);
-  const map = new Map(openTasks.map((x) => [String(x._id), x]));
-  const scored = project.members.map((m) => {
-    const stat = map.get(String(m.user._id)) || { open: 0, overdue: 0 };
-    const score = stat.open * 2 + stat.overdue * 4;
-    return { user: m.user, score, open: stat.open, overdue: stat.overdue };
-  }).sort((a, b) => a.score - b.score);
-  return ok(res, scored[0] || null, 'Suggested assignee');
-};
